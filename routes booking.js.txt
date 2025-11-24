@@ -1,0 +1,21 @@
+const express = require('express');
+const router = express.Router();
+const sqlite3 = require('sqlite3').verbose();
+const db = new sqlite3.Database('./db.sqlite');
+
+router.post('/book', (req, res) => {
+  const { name, email, date } = req.body;
+  db.run("INSERT INTO bookings (name, email, date) VALUES (?, ?, ?)", [name, email, date], err => {
+    if (err) return res.send('Error saving booking');
+    res.send('Booking saved successfully!');
+  });
+});
+
+router.get('/bookings', (req, res) => {
+  db.all("SELECT * FROM bookings", [], (err, rows) => {
+    if (err) throw err;
+    res.render('bookings', { bookings: rows });
+  });
+});
+
+module.exports = router;

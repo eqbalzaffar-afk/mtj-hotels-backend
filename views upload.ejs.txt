@@ -1,0 +1,11 @@
+<h2>Gallery</h2>
+<form action="/upload" method="POST" enctype="multipart/form-data">
+  <input type="file" name="images" multiple />
+  <button type="submit">Upload</button>
+</form>
+
+<ul>
+  <% images.forEach(img => { %>
+    <li><%= img.filename %> (uploaded <%= img.uploaded_at %>)</li>
+  <% }) %>
+</ul>

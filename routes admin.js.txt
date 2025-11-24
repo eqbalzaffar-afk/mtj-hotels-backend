@@ -1,0 +1,32 @@
+const express = require('express');
+const multer = require('multer');
+const path = require('path');
+const sqlite3 = require('sqlite3').verbose();
+const db = new sqlite3.Database('./db.sqlite');
+
+const router = express.Router();
+
+// Multer setup
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => cb(null, 'uploads/'),
+  filename: (req, file, cb) => cb(null, Date.now() + path.extname(file.originalname))
+});
+const upload = multer({ storage });
+
+// Upload route
+router.post('/upload', upload.array('images', 5), (req, res) => {
+  if (!req.session.user) return res.redirect('/');
+  req.files.forEach(file => {
+    db.run("INSERT INTO gallery (filename) VALUES (?)", [file.filename]);
+  });
+  res.send('Images uploaded and saved to database!');
+});
+
+router.get('/gallery', (req, res) => {
+  db.all("SELECT * FROM gallery", [], (err, rows) => {
+    if (err) throw err;
+    res.render('upload', { images: rows });
+  });
+});
+
+module.exports = router;
